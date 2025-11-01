@@ -1,0 +1,43 @@
+# --- EXAMEN PARCIAL BD II: PROPUESTAS DE REDIS (PARTE II.B) ---
+# Documentación de la Solución Clave-Valor para ConnectU
+
+# 1. TRES CLAVES PROPUESTAS (Y su Tipo de Valor)
+# Estas claves se usan para almacenamiento rápido y temporal.
+
+# CLAVE 1: user:A00123:session_token
+# TIPO: STRING
+# USO: Guardar el token de seguridad para verificar que el usuario A00123 está activo.
+
+# CLAVE 2: leaderboard:popular_groups
+# TIPO: ZSET (Conjunto Ordenado)
+# USO: Almacenar los grupos junto con una puntuación de popularidad para crear un ranking en tiempo real.
+
+# CLAVE 3: group:DBA201:members
+# TIPO: SET (Conjunto)
+# USO: Guardar la lista de matrículas de los miembros de un grupo (ej: curso Bases de Datos II). El SET asegura que cada miembro sea único.
+
+# ---------------------------------------------------------------------
+
+# 2. COMANDOS DE ALMACENAMIENTO Y RECUPERACIÓN (EJEMPLOS)
+
+# 2.a) Los últimos 5 cursos visitados por un estudiante (Usando LIST)
+# La lista funciona como un historial, agregando al inicio (LPUSH) y cortando el final (LTRIM).
+
+# 1. Almacenar (Cuando visita el curso DBA201):
+LPUSH user:juanperez:history DBA201
+
+# 2. Mantener solo los 5 más recientes:
+LTRIM user:juanperez:history 0 4
+
+# 3. Recuperar los 5:
+LRANGE user:juanperez:history 0 4
+
+
+# 2.b) Los 3 grupos más populares del momento (Usando ZSET)
+# Se usa ZINCRBY para aumentar la puntuación de popularidad.
+
+# 1. Almacenar (Aumentar popularidad por 1):
+ZINCRBY leaderboard:popular_groups 1 "Grupo Cypher Masters"
+
+# 2. Recuperar los 3 más populares (en orden descendente):
+ZREVRANGE leaderboard:popular_groups 0 2 WITHSCORES
